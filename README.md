@@ -11,6 +11,7 @@ This repository contains beginner-friendly Python examples for learning applicat
 5. **`Singleton_Design_Pattern/`** compares ordinary object creation with a process-local singleton and exposes it through FastAPI.
 6. **`Factory_Design_Pattern/`** selects a simulated employee repository through a simple factory.
 7. **`MVC_Design_Pattern/`** organizes a FastAPI employee example into a model, view, and controller.
+8. **`FastAPI_Trace_Logging/`** demonstrates logging and request-local trace IDs across application layers.
 
 The examples reinforce concepts that may be introduced in a day's learning material: API design, request validation, database operations, dependency injection, exceptions, inter-service HTTP requests, and separation of responsibilities. They are learning projects rather than production-ready systems.
 
@@ -23,6 +24,7 @@ Read the README inside the project you want to study:
 - [Singleton_Design_Pattern/README.md](Singleton_Design_Pattern/README.md) for the singleton examples
 - [Factory_Design_Pattern/README.md](Factory_Design_Pattern/README.md) for the simple factory examples
 - [MVC_Design_Pattern/README.md](MVC_Design_Pattern/README.md) for the MVC employee application
+- [FastAPI_Trace_Logging/README.md](FastAPI_Trace_Logging/README.md) for the logging and trace ID workshop
 
 ## Learning Objectives
 
@@ -40,6 +42,7 @@ After studying the examples, a learner should be able to:
 - Explain the scope and limitations of a process-local singleton.
 - Use a simple factory and constructor injection to select an implementation.
 - Trace a request through a controller, model, and view.
+- Correlate request logs across application layers using a trace ID.
 
 ## Topics Covered
 
@@ -74,6 +77,10 @@ Pydantic validates fields such as email addresses and positive salaries. Applica
 ### In-memory versus persistent storage
 
 Both service examples keep employee and department data in Python memory, so restarting a service clears employee registrations or restores sample records. The layered application persists employees in SQLite and keeps them after an application restart.
+
+### Logging and trace IDs
+
+The [logging workshop](FastAPI_Trace_Logging/README.md) uses Python logging levels, a request-scoped `ContextVar`, and console and rotating-file handlers to correlate controller, service, and repository logs. Its trace IDs are local to the application, not propagated between services; it is not distributed tracing.
 
 ## Object-Oriented Programming
 
@@ -547,14 +554,22 @@ phase4/
 │   ├── main.py
 │   ├── requirements.txt
 │   └── tests/test_factory.py
-└── MVC_Design_Pattern/
+├── MVC_Design_Pattern/
+│   ├── README.md
+│   ├── main.py
+│   ├── requirements.txt
+│   ├── models/employee_model.py
+│   ├── controllers/employee_controller.py
+│   ├── views/employees.html
+│   └── tests/test_mvc.py
+└── FastAPI_Trace_Logging/
     ├── README.md
-    ├── main.py
     ├── requirements.txt
-    ├── models/employee_model.py
-    ├── controllers/employee_controller.py
-    ├── views/employees.html
-    └── tests/test_mvc.py
+    ├── logging_config.py
+    ├── employee_repository.py
+    ├── employee_service.py
+    ├── main.py
+    └── tests/test_logging.py
 ```
 
 ## Quick Setup
@@ -659,7 +674,7 @@ The Notification Service is simulated: it prints the employee name, email, and m
 
 The SOA Employee Service has a resilience boundary: department lookup failure returns `502 Bad Gateway`, while notification failure does not undo employee registration and is returned with `status: "FAILED"`.
 
-The examples do not include Docker, a reverse proxy, service discovery, retries, circuit breakers, distributed tracing, migrations, centralized logging, or configuration. The microservices, SOLID workshop, and design pattern examples include focused tests; the other examples do not include automated tests.
+The examples do not include Docker, a reverse proxy, service discovery, retries, circuit breakers, distributed tracing, migrations, or centralized logging. The microservices, SOLID workshop, design pattern, and logging examples include focused tests; the other examples do not include automated tests.
 
 The database example checks that salaries are greater than zero and emails are unique. It does not impose a maximum salary, verify department names, enforce authentication, or implement pagination.
 
