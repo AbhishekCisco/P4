@@ -2,10 +2,11 @@
 
 ## Overview
 
-This repository contains two beginner-friendly Python examples for learning how applications expose and organize employee-management functionality:
+This repository contains three beginner-friendly Python examples for learning how applications expose and organize employee-management functionality:
 
 1. **`employee_app/`** is a complete REST API that uses FastAPI, SQLAlchemy, SQLite, Pydantic, and a layered architecture.
 2. **`SOA_Employee_Management/`** is a service-oriented architecture exercise that splits employee registration, department lookup, payroll calculation, and notifications among four independent FastAPI services.
+3. **`Microservice_Architecture/`** demonstrates an API gateway routing to employee, department, and payroll microservices, with payroll fetching employee data over HTTP.
 
 The examples reinforce concepts that may be introduced in a day's learning material: API design, request validation, database operations, dependency injection, exceptions, inter-service HTTP requests, and separation of responsibilities. They are learning projects rather than production-ready employee systems.
 
@@ -13,10 +14,11 @@ Read the README inside the project you want to study:
 
 - [employee_app/README.md](employee_app/README.md) for the layered, database-backed API
 - [SOA_Employee_Management/README.md](SOA_Employee_Management/README.md) for the service-oriented architecture exercise
+- [Microservice_Architecture/README.md](Microservice_Architecture/README.md) for the gateway and microservices example
 
 ## Learning Objectives
 
-After studying both folders, a learner should be able to:
+After studying the examples, a learner should be able to:
 
 - Explain the difference between a single application and several communicating services.
 - Start and use FastAPI applications and interactive OpenAPI documentation.
@@ -51,7 +53,7 @@ The SOA example divides functionality among independent Department, Employee, Pa
 
 ### HTTP communication between services
 
-The SOA Employee Service uses `requests.get()` and `requests.post()` to communicate with other services. A request timeout prevents one call from waiting indefinitely.
+The SOA Employee Service uses `requests.get()` and `requests.post()` to communicate with other services. The microservices example uses an API gateway and has Payroll fetch employee data over HTTP. Request timeouts prevent calls from waiting indefinitely.
 
 ### Validation and exception handling
 
@@ -59,7 +61,7 @@ Pydantic validates fields such as email addresses and positive salaries. Applica
 
 ### In-memory versus persistent storage
 
-The SOA example keeps employee and department data in Python memory, so restarting a service clears employee registrations. The layered application persists employees in SQLite and keeps them after an application restart.
+Both service examples keep employee and department data in Python memory, so restarting a service clears employee registrations or restores sample records. The layered application persists employees in SQLite and keeps them after an application restart.
 
 ## Project Structure
 
@@ -81,22 +83,30 @@ phase4/
 │   │   └── employee_router.py
 │   └── services/
 │       └── employee_service.py
-└── SOA_Employee_Management/
+├── SOA_Employee_Management/
+│   ├── README.md
+│   ├── requirements.txt
+│   ├── department_service/
+│   │   └── main.py
+│   ├── employee_service/
+│   │   └── main.py
+│   ├── notification_service/
+│   │   └── main.py
+│   └── payroll_service/
+│       └── main.py
+└── Microservice_Architecture/
     ├── README.md
     ├── requirements.txt
-    ├── department_service/
-    │   └── main.py
-    ├── employee_service/
-    │   └── main.py
-    ├── notification_service/
-    │   └── main.py
-    └── payroll_service/
-        └── main.py
+    ├── api_gateway/main.py
+    ├── employee_service/main.py
+    ├── department_service/main.py
+    ├── payroll_service/main.py
+    └── tests/test_services.py
 ```
 
 ## Quick Setup
 
-Both projects use Python. The following commands assume Linux or macOS and a terminal opened in `/home/abrajpoo615/Desktop/phase4`.
+All projects use Python. The following commands assume Linux or macOS and a terminal opened in the repository root.
 
 ### Start the database-backed employee API
 
@@ -139,6 +149,26 @@ uvicorn notification_service.main:app --port 8004 --reload
 
 Use `http://127.0.0.1:8001/docs` for the main Employee Service. The Department, Payroll, and Notification services also have Swagger documentation at ports `8002`, `8003`, and `8004`.
 
+### Start the microservices example
+
+```bash
+cd Microservice_Architecture
+python3 -m venv venv
+source venv/bin/activate
+python -m pip install -r requirements.txt
+```
+
+In four terminals with the environment activated, run:
+
+```bash
+uvicorn api_gateway.main:app --port 8000 --reload
+uvicorn employee_service.main:app --port 8002 --reload
+uvicorn department_service.main:app --port 8003 --reload
+uvicorn payroll_service.main:app --port 8004 --reload
+```
+
+Open `http://127.0.0.1:8000/docs` for the gateway. These ports overlap with the SOA example, so stop conflicting services before starting this one.
+
 On Windows PowerShell, activate an environment with:
 
 ```powershell
@@ -168,10 +198,11 @@ The Notification Service is simulated: it prints the employee name, email, and m
 
 The SOA Employee Service has a resilience boundary: department lookup failure returns `502 Bad Gateway`, while notification failure does not undo employee registration and is returned with `status: "FAILED"`.
 
-The example does not include Docker, a reverse proxy, service discovery, retries, circuit breakers, distributed tracing, migrations, or automated tests. It also does not use centralized logging or configuration.
+The examples do not include Docker, a reverse proxy, service discovery, retries, circuit breakers, distributed tracing, migrations, centralized logging, or configuration. The microservices example includes focused tests; the other examples do not include automated tests.
 
 The database example checks that salaries are greater than zero and emails are unique. It does not impose a maximum salary, verify department names, enforce authentication, or implement pagination.
 
 ## What to Study Next
 
 After understanding the basic flow, study database migrations, authentication and authorization, automated API tests, logging, environment-based configuration, pagination, and asynchronous HTTP calls. Then add Docker, a reverse proxy, service discovery, or a message broker only after being comfortable with the simple communication in this repository.
+
