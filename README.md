@@ -17,6 +17,7 @@ The examples reinforce concepts that may be introduced in a day's learning mater
 
 Read the README inside the project you want to study:
 
+- [DATABASE_AND_API_LEARNING_GUIDE.md](DATABASE_AND_API_LEARNING_GUIDE.md) for a step-by-step SQL, normalization, MySQL, SQLAlchemy, Alembic, OpenAPI-first, and MongoDB learning guide
 - [employee_app/README.md](employee_app/README.md) for the layered, database-backed API
 - [SOA_Employee_Management/README.md](SOA_Employee_Management/README.md) for the service-oriented architecture exercise
 - [Microservice_Architecture/README.md](Microservice_Architecture/README.md) for the gateway and microservices example
