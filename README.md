@@ -63,6 +63,400 @@ Pydantic validates fields such as email addresses and positive salaries. Applica
 
 Both service examples keep employee and department data in Python memory, so restarting a service clears employee registrations or restores sample records. The layered application persists employees in SQLite and keeps them after an application restart.
 
+## Object-Oriented Programming
+
+Object-oriented programming (OOP) organizes code around objects that combine data and behavior. Python supports inheritance, encapsulation, polymorphism, and abstraction.
+
+### Classes, constructors, and objects
+
+A class is a blueprint; an object is an instance of that class. The `__init__` constructor initializes an object with the data passed when it is created. `self` refers to that particular object.
+
+```python
+class Employee:
+    def __init__(self, name, salary):
+        self.name = name
+        self.salary = salary
+
+    def display_employee(self):
+        print("Employee Name:", self.name)
+        print("Salary:", self.salary)
+
+
+employee = Employee("Irfan", 80000)
+employee.display_employee()
+```
+
+### Encapsulation
+
+Encapsulation groups data with the methods that use it and provides a controlled way to interact with that data. In Python, names such as `name` and methods such as `set_salary` are public. A leading underscore signals an internal attribute by convention; a double leading underscore, as in `__salary`, triggers name mangling to reduce accidental access or subclass name clashes. Name mangling is not a security boundary: it does not prevent deliberate access.
+
+```python
+class Employee:
+    def __init__(self, name, salary):
+        self.name = name
+        self.set_salary(salary)
+
+    def set_salary(self, salary):
+        if salary <= 0:
+            raise ValueError("Salary must be positive")
+        self.__salary = salary
+
+    def get_salary(self):
+        return self.__salary
+
+
+employee = Employee("Irfan", 80000)
+print(employee.get_salary())
+```
+
+### Inheritance
+
+Inheritance lets a child class reuse and extend the attributes and methods of a parent class. For example, a `Developer` is an `Employee` with an additional technology. `super().__init__()` calls the parent constructor.
+
+```python
+class Employee:
+    def __init__(self, name, salary):
+        self.name = name
+        self.salary = salary
+
+    def display_employee(self):
+        print("Employee Name:", self.name)
+        print("Salary:", self.salary)
+
+
+class Developer(Employee):
+    def __init__(self, name, salary, technology):
+        super().__init__(name, salary)
+        self.technology = technology
+
+    def display_technology(self):
+        print("Technology:", self.technology)
+
+
+developer = Developer("Irfan", 80000, "Python")
+developer.display_employee()
+developer.display_technology()
+```
+
+This prints the employee name, salary, and technology. `Developer` reuses `display_employee` without redefining it.
+
+| Inheritance type | Meaning |
+|---|---|
+| Single | One child inherits from one parent |
+| Multiple | One child inherits from multiple parents |
+| Multilevel | A child inherits from another child |
+| Hierarchical | Multiple children inherit from one parent |
+| Hybrid | A combination of inheritance types |
+
+### Method overriding and polymorphism
+
+Method overriding occurs when a child supplies its own implementation of an inherited method. Polymorphism allows the same method call to behave differently for different objects.
+
+```python
+class Payment:
+    def process_payment(self):
+        print("Common payment validation")
+
+
+class CreditCardPayment(Payment):
+    def process_payment(self):
+        super().process_payment()
+        print("Processing Credit Card Payment")
+
+
+class UPIPayment(Payment):
+    def process_payment(self):
+        super().process_payment()
+        print("Processing UPI Payment")
+
+
+class PayPalPayment(Payment):
+    def process_payment(self):
+        super().process_payment()
+        print("Processing PayPal Payment")
+
+
+for payment in (CreditCardPayment(), UPIPayment(), PayPalPayment()):
+    payment.process_payment()
+```
+
+Each object runs its own `process_payment` implementation, which can also reuse the parent's implementation with `super()`.
+
+### Abstraction
+
+Abstraction exposes essential behavior while hiding implementation details. Python's `abc` module provides `ABC` and `@abstractmethod` to define required behavior. A class with unimplemented abstract methods cannot be instantiated; a concrete subclass must implement them.
+
+```python
+from abc import ABC, abstractmethod
+
+
+class Payment(ABC):
+    @abstractmethod
+    def process_payment(self, amount):
+        pass
+
+
+class CreditCardPayment(Payment):
+    def process_payment(self, amount):
+        print(f"Processing Credit Card payment: {amount}")
+
+
+class UPIPayment(Payment):
+    def process_payment(self, amount):
+        print(f"Processing UPI payment: {amount}")
+
+
+CreditCardPayment().process_payment(5000)
+UPIPayment().process_payment(2000)
+```
+
+Calling `Payment()` raises `TypeError` because `process_payment` is abstract. An abstract method can nevertheless contain an implementation: a subclass may call that implementation with `super()` if it is useful. Inheritance describes a parent-child relationship and can support reuse; abstraction describes the contract and hides implementation details. They can be used together or separately.
+
+### Combined employee example
+
+Each employee type inherits common data and implements the same abstract bonus method differently:
+
+```python
+from abc import ABC, abstractmethod
+
+
+class Employee(ABC):
+    def __init__(self, name, salary):
+        self.name = name
+        self.salary = salary
+
+    @abstractmethod
+    def calculate_bonus(self):
+        pass
+
+    def display_details(self):
+        print("Name:", self.name)
+        print("Salary:", self.salary)
+
+
+class Developer(Employee):
+    def calculate_bonus(self):
+        return self.salary * 0.20
+
+
+class Manager(Employee):
+    def calculate_bonus(self):
+        return self.salary * 0.30
+
+
+class Tester(Employee):
+    def calculate_bonus(self):
+        return self.salary * 0.15
+
+
+employees = [Developer("Irfan", 80000), Manager("Rahul", 100000), Tester("Amit", 60000)]
+for employee in employees:
+    employee.display_details()
+    print("Bonus:", employee.calculate_bonus())
+```
+
+The bonuses are `16000.0`, `30000.0`, and `9000.0`. This example combines abstraction (`Employee`), inheritance (its subclasses), overriding (`calculate_bonus`), encapsulation (data and behavior grouped in each object), and polymorphism (the same call produces different results). The loop uses the common employee interface instead of checking each concrete type.
+
+## SOLID Design Principles
+
+SOLID is a set of five guidelines for maintainable, extensible, and testable object-oriented design. Related ideas are **high cohesion**, where a component's responsibilities belong together, and **low coupling**, where components have few unnecessary dependencies on one another.
+
+| Principle | Name | Goal |
+|---|---|---|
+| S | Single Responsibility | Give a class one reason to change |
+| O | Open/Closed | Extend behavior without unnecessarily modifying existing code |
+| L | Liskov Substitution | Subtypes must honor the contracts of their parent types |
+| I | Interface Segregation | Prefer small, client-specific interfaces |
+| D | Dependency Inversion | Depend on abstractions rather than implementation details |
+
+### Single Responsibility Principle (SRP)
+
+An employee class that stores data, saves to a database, generates reports, and sends email has several reasons to change. Separate those responsibilities so changes to email or storage do not require changing the employee model. For example, `EmployeeRepository.save(employee)`, `SalaryReport.generate(employee)`, and `EmailService.send_email(employee)` can each have a focused responsibility. The layered `employee_app` similarly separates models, repositories, services, and routers.
+
+```python
+class Employee:
+    def __init__(self, name, salary):
+        self.name = name
+        self.salary = salary
+
+
+class EmployeeRepository:
+    def save(self, employee):
+        print(f"Saving employee: {employee.name}")
+
+
+class SalaryReport:
+    def generate(self, employee):
+        print(f"Salary report: {employee.name}, {employee.salary}")
+
+
+class EmailService:
+    def send_email(self, employee):
+        print(f"Sending notification for: {employee.name}")
+
+
+employee = Employee("Irfan", 80000)
+EmployeeRepository().save(employee)
+SalaryReport().generate(employee)
+EmailService().send_email(employee)
+```
+
+These classes demonstrate separate responsibilities; they print messages rather than saving records or sending email.
+
+### Open/Closed Principle (OCP)
+
+Avoid adding a new `if` branch to a payment processor for every payment method. Instead, introduce a new implementation of a shared payment interface; the processor can use it without modification.
+
+```python
+from abc import ABC, abstractmethod
+
+
+class PaymentMethod(ABC):
+    @abstractmethod
+    def pay(self, amount):
+        pass
+
+
+class CreditCardPayment(PaymentMethod):
+    def pay(self, amount):
+        print(f"Credit card payment: {amount}")
+
+
+class UPIPayment(PaymentMethod):
+    def pay(self, amount):
+        print(f"UPI payment: {amount}")
+
+
+class PaymentProcessor:
+    def process(self, payment_method: PaymentMethod, amount):
+        payment_method.pay(amount)
+
+
+processor = PaymentProcessor()
+processor.process(CreditCardPayment(), 1000)
+processor.process(UPIPayment(), 2000)
+```
+
+A new payment method can implement `PaymentMethod` without changing `PaymentProcessor`.
+
+### Liskov Substitution Principle (LSP)
+
+A subtype should be usable wherever its parent is expected without breaking the parent's promised behavior. If `Bird.fly()` promises that every bird can fly, a `Penguin` subclass that raises an exception instead violates that contract. Model only flying birds with `fly()`:
+
+```python
+class Bird:
+    def eat(self):
+        print("Bird is eating")
+
+
+class FlyingBird(Bird):
+    def fly(self):
+        print("Bird is flying")
+
+
+class Sparrow(FlyingBird):
+    def fly(self):
+        print("Sparrow is flying")
+
+
+class Penguin(Bird):
+    def swim(self):
+        print("Penguin is swimming")
+
+
+def make_bird_fly(bird: FlyingBird):
+    bird.fly()
+
+
+make_bird_fly(Sparrow())
+Penguin().swim()
+```
+
+### Interface Segregation Principle (ISP)
+
+Clients should not be forced to depend on methods they do not need. A basic printer should not have to implement scanning or faxing. Define separate interfaces instead:
+
+```python
+from abc import ABC, abstractmethod
+
+
+class Printer(ABC):
+    @abstractmethod
+    def print_document(self):
+        pass
+
+
+class Scanner(ABC):
+    @abstractmethod
+    def scan_document(self):
+        pass
+
+
+class Fax(ABC):
+    @abstractmethod
+    def fax_document(self):
+        pass
+
+
+class BasicPrinter(Printer):
+    def print_document(self):
+        print("Printing document")
+
+
+class MultiFunctionPrinter(Printer, Scanner, Fax):
+    def print_document(self):
+        print("Printing document")
+
+    def scan_document(self):
+        print("Scanning document")
+
+    def fax_document(self):
+        print("Sending fax")
+
+
+BasicPrinter().print_document()
+MultiFunctionPrinter().scan_document()
+MultiFunctionPrinter().fax_document()
+```
+
+### Dependency Inversion Principle (DIP)
+
+High-level business logic and low-level implementations should depend on abstractions. Creating a particular database directly inside an employee service couples the service to that database. Injecting an abstraction makes implementations replaceable and easier to test.
+
+```python
+from abc import ABC, abstractmethod
+
+
+class Database(ABC):
+    @abstractmethod
+    def save(self, data):
+        pass
+
+
+class MySQLDatabase(Database):
+    def save(self, data):
+        print(f"Saving {data} into MySQL")
+
+
+class PostgreSQLDatabase(Database):
+    def save(self, data):
+        print(f"Saving {data} into PostgreSQL")
+
+
+class EmployeeService:
+    def __init__(self, database: Database):
+        self.database = database
+
+    def save_employee(self, employee):
+        self.database.save(employee)
+
+
+EmployeeService(MySQLDatabase()).save_employee("Irfan")
+EmployeeService(PostgreSQLDatabase()).save_employee("Irfan")
+```
+
+These database classes only print messages; they do not connect to a real database. Dependency injection supplies the implementation, while dependency inversion is the design principle of depending on the abstraction.
+
 ## Project Structure
 
 ```text
