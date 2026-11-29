@@ -2,12 +2,13 @@
 
 ## Overview
 
-This repository contains four beginner-friendly Python examples for learning application architecture and design:
+This repository contains beginner-friendly Python examples for learning application architecture and design:
 
 1. **`employee_app/`** is a complete REST API that uses FastAPI, SQLAlchemy, SQLite, Pydantic, and a layered architecture.
 2. **`SOA_Employee_Management/`** is a service-oriented architecture exercise that splits employee registration, department lookup, payroll calculation, and notifications among four independent FastAPI services.
 3. **`Microservice_Architecture/`** demonstrates an API gateway routing to employee, department, and payroll microservices, with payroll fetching employee data over HTTP.
 4. **`SOLID_Order_Management/`** compares a problematic e-commerce checkout design with a small SOLID-oriented redesign.
+5. **`Singleton_Design_Pattern/`** compares ordinary object creation with a process-local singleton and exposes it through FastAPI.
 
 The examples reinforce concepts that may be introduced in a day's learning material: API design, request validation, database operations, dependency injection, exceptions, inter-service HTTP requests, and separation of responsibilities. They are learning projects rather than production-ready systems.
 
@@ -17,6 +18,7 @@ Read the README inside the project you want to study:
 - [SOA_Employee_Management/README.md](SOA_Employee_Management/README.md) for the service-oriented architecture exercise
 - [Microservice_Architecture/README.md](Microservice_Architecture/README.md) for the gateway and microservices example
 - [SOLID_Order_Management/README.md](SOLID_Order_Management/README.md) for the e-commerce SOLID workshop
+- [Singleton_Design_Pattern/README.md](Singleton_Design_Pattern/README.md) for the singleton examples
 
 ## Learning Objectives
 
@@ -31,6 +33,7 @@ After studying the examples, a learner should be able to:
 - Return appropriate HTTP success and error responses.
 - Identify the persistence, security, and reliability limitations in a learning implementation.
 - Evaluate a checkout design against SOLID and replace tightly coupled responsibilities with focused collaborators.
+- Explain the scope and limitations of a process-local singleton.
 
 ## Topics Covered
 
@@ -464,6 +467,10 @@ These database classes only print messages; they do not connect to a real databa
 
 The [order management workshop](SOLID_Order_Management/README.md) applies all five principles to a simulated e-commerce checkout. It preserves the initial design for comparison, separates payment, inventory, notifications, and persistence, and includes tests. It does not implement a real store or process payments.
 
+## Design Patterns
+
+A design pattern is a reusable approach to a recurring design problem. The [Singleton example](Singleton_Design_Pattern/README.md) demonstrates a creational pattern that shares one object within a process. Its simulated manager is not thread-safe and is not shared across worker processes.
+
 ## Project Structure
 
 ```text
@@ -503,12 +510,19 @@ phase4/
 │   ├── department_service/main.py
 │   ├── payroll_service/main.py
 │   └── tests/test_services.py
-└── SOLID_Order_Management/
+├── SOLID_Order_Management/
+│   ├── README.md
+│   ├── original.py
+│   ├── solid.py
+│   ├── main.py
+│   └── tests/test_order_service.py
+└── Singleton_Design_Pattern/
     ├── README.md
-    ├── original.py
-    ├── solid.py
+    ├── without_singleton.py
+    ├── singleton_demo.py
     ├── main.py
-    └── tests/test_order_service.py
+    ├── requirements.txt
+    └── tests/test_singleton.py
 ```
 
 ## Quick Setup
