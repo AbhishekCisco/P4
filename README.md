@@ -2,19 +2,21 @@
 
 ## Overview
 
-This repository contains three beginner-friendly Python examples for learning how applications expose and organize employee-management functionality:
+This repository contains four beginner-friendly Python examples for learning application architecture and design:
 
 1. **`employee_app/`** is a complete REST API that uses FastAPI, SQLAlchemy, SQLite, Pydantic, and a layered architecture.
 2. **`SOA_Employee_Management/`** is a service-oriented architecture exercise that splits employee registration, department lookup, payroll calculation, and notifications among four independent FastAPI services.
 3. **`Microservice_Architecture/`** demonstrates an API gateway routing to employee, department, and payroll microservices, with payroll fetching employee data over HTTP.
+4. **`SOLID_Order_Management/`** compares a problematic e-commerce checkout design with a small SOLID-oriented redesign.
 
-The examples reinforce concepts that may be introduced in a day's learning material: API design, request validation, database operations, dependency injection, exceptions, inter-service HTTP requests, and separation of responsibilities. They are learning projects rather than production-ready employee systems.
+The examples reinforce concepts that may be introduced in a day's learning material: API design, request validation, database operations, dependency injection, exceptions, inter-service HTTP requests, and separation of responsibilities. They are learning projects rather than production-ready systems.
 
 Read the README inside the project you want to study:
 
 - [employee_app/README.md](employee_app/README.md) for the layered, database-backed API
 - [SOA_Employee_Management/README.md](SOA_Employee_Management/README.md) for the service-oriented architecture exercise
 - [Microservice_Architecture/README.md](Microservice_Architecture/README.md) for the gateway and microservices example
+- [SOLID_Order_Management/README.md](SOLID_Order_Management/README.md) for the e-commerce SOLID workshop
 
 ## Learning Objectives
 
@@ -28,6 +30,7 @@ After studying the examples, a learner should be able to:
 - Call one HTTP service from another with the `requests` library.
 - Return appropriate HTTP success and error responses.
 - Identify the persistence, security, and reliability limitations in a learning implementation.
+- Evaluate a checkout design against SOLID and replace tightly coupled responsibilities with focused collaborators.
 
 ## Topics Covered
 
@@ -457,6 +460,10 @@ EmployeeService(PostgreSQLDatabase()).save_employee("Irfan")
 
 These database classes only print messages; they do not connect to a real database. Dependency injection supplies the implementation, while dependency inversion is the design principle of depending on the abstraction.
 
+### Practical SOLID workshop
+
+The [order management workshop](SOLID_Order_Management/README.md) applies all five principles to a simulated e-commerce checkout. It preserves the initial design for comparison, separates payment, inventory, notifications, and persistence, and includes tests. It does not implement a real store or process payments.
+
 ## Project Structure
 
 ```text
@@ -488,19 +495,33 @@ phase4/
 │   │   └── main.py
 │   └── payroll_service/
 │       └── main.py
-└── Microservice_Architecture/
+├── Microservice_Architecture/
+│   ├── README.md
+│   ├── requirements.txt
+│   ├── api_gateway/main.py
+│   ├── employee_service/main.py
+│   ├── department_service/main.py
+│   ├── payroll_service/main.py
+│   └── tests/test_services.py
+└── SOLID_Order_Management/
     ├── README.md
-    ├── requirements.txt
-    ├── api_gateway/main.py
-    ├── employee_service/main.py
-    ├── department_service/main.py
-    ├── payroll_service/main.py
-    └── tests/test_services.py
+    ├── original.py
+    ├── solid.py
+    ├── main.py
+    └── tests/test_order_service.py
 ```
 
 ## Quick Setup
 
 All projects use Python. The following commands assume Linux or macOS and a terminal opened in the repository root.
+
+### Run the SOLID order workshop
+
+```bash
+python3 SOLID_Order_Management/main.py
+```
+
+No third-party packages are needed. See the [workshop README](SOLID_Order_Management/README.md) for the comparison and tests.
 
 ### Start the database-backed employee API
 
@@ -592,11 +613,10 @@ The Notification Service is simulated: it prints the employee name, email, and m
 
 The SOA Employee Service has a resilience boundary: department lookup failure returns `502 Bad Gateway`, while notification failure does not undo employee registration and is returned with `status: "FAILED"`.
 
-The examples do not include Docker, a reverse proxy, service discovery, retries, circuit breakers, distributed tracing, migrations, centralized logging, or configuration. The microservices example includes focused tests; the other examples do not include automated tests.
+The examples do not include Docker, a reverse proxy, service discovery, retries, circuit breakers, distributed tracing, migrations, centralized logging, or configuration. The microservices and SOLID workshop examples include focused tests; the other examples do not include automated tests.
 
 The database example checks that salaries are greater than zero and emails are unique. It does not impose a maximum salary, verify department names, enforce authentication, or implement pagination.
 
 ## What to Study Next
 
 After understanding the basic flow, study database migrations, authentication and authorization, automated API tests, logging, environment-based configuration, pagination, and asynchronous HTTP calls. Then add Docker, a reverse proxy, service discovery, or a message broker only after being comfortable with the simple communication in this repository.
-
