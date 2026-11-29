@@ -9,6 +9,7 @@ This repository contains beginner-friendly Python examples for learning applicat
 3. **`Microservice_Architecture/`** demonstrates an API gateway routing to employee, department, and payroll microservices, with payroll fetching employee data over HTTP.
 4. **`SOLID_Order_Management/`** compares a problematic e-commerce checkout design with a small SOLID-oriented redesign.
 5. **`Singleton_Design_Pattern/`** compares ordinary object creation with a process-local singleton and exposes it through FastAPI.
+6. **`Factory_Design_Pattern/`** selects a simulated employee repository through a simple factory.
 
 The examples reinforce concepts that may be introduced in a day's learning material: API design, request validation, database operations, dependency injection, exceptions, inter-service HTTP requests, and separation of responsibilities. They are learning projects rather than production-ready systems.
 
@@ -19,6 +20,7 @@ Read the README inside the project you want to study:
 - [Microservice_Architecture/README.md](Microservice_Architecture/README.md) for the gateway and microservices example
 - [SOLID_Order_Management/README.md](SOLID_Order_Management/README.md) for the e-commerce SOLID workshop
 - [Singleton_Design_Pattern/README.md](Singleton_Design_Pattern/README.md) for the singleton examples
+- [Factory_Design_Pattern/README.md](Factory_Design_Pattern/README.md) for the simple factory examples
 
 ## Learning Objectives
 
@@ -34,6 +36,7 @@ After studying the examples, a learner should be able to:
 - Identify the persistence, security, and reliability limitations in a learning implementation.
 - Evaluate a checkout design against SOLID and replace tightly coupled responsibilities with focused collaborators.
 - Explain the scope and limitations of a process-local singleton.
+- Use a simple factory and constructor injection to select an implementation.
 
 ## Topics Covered
 
@@ -471,6 +474,8 @@ The [order management workshop](SOLID_Order_Management/README.md) applies all fi
 
 A design pattern is a reusable approach to a recurring design problem. The [Singleton example](Singleton_Design_Pattern/README.md) demonstrates a creational pattern that shares one object within a process. Its simulated manager is not thread-safe and is not shared across worker processes.
 
+The [Factory example](Factory_Design_Pattern/README.md) demonstrates centralized creation of interchangeable repositories. It is a Simple Factory, rather than the GoF Factory Method pattern, and returns sample data rather than connecting to databases.
+
 ## Project Structure
 
 ```text
@@ -516,13 +521,19 @@ phase4/
 │   ├── solid.py
 │   ├── main.py
 │   └── tests/test_order_service.py
-└── Singleton_Design_Pattern/
+├── Singleton_Design_Pattern/
+│   ├── README.md
+│   ├── without_singleton.py
+│   ├── singleton_demo.py
+│   ├── main.py
+│   ├── requirements.txt
+│   └── tests/test_singleton.py
+└── Factory_Design_Pattern/
     ├── README.md
-    ├── without_singleton.py
-    ├── singleton_demo.py
+    ├── factory_demo.py
     ├── main.py
     ├── requirements.txt
-    └── tests/test_singleton.py
+    └── tests/test_factory.py
 ```
 
 ## Quick Setup
