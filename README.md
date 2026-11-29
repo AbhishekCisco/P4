@@ -10,6 +10,7 @@ This repository contains beginner-friendly Python examples for learning applicat
 4. **`SOLID_Order_Management/`** compares a problematic e-commerce checkout design with a small SOLID-oriented redesign.
 5. **`Singleton_Design_Pattern/`** compares ordinary object creation with a process-local singleton and exposes it through FastAPI.
 6. **`Factory_Design_Pattern/`** selects a simulated employee repository through a simple factory.
+7. **`MVC_Design_Pattern/`** organizes a FastAPI employee example into a model, view, and controller.
 
 The examples reinforce concepts that may be introduced in a day's learning material: API design, request validation, database operations, dependency injection, exceptions, inter-service HTTP requests, and separation of responsibilities. They are learning projects rather than production-ready systems.
 
@@ -21,6 +22,7 @@ Read the README inside the project you want to study:
 - [SOLID_Order_Management/README.md](SOLID_Order_Management/README.md) for the e-commerce SOLID workshop
 - [Singleton_Design_Pattern/README.md](Singleton_Design_Pattern/README.md) for the singleton examples
 - [Factory_Design_Pattern/README.md](Factory_Design_Pattern/README.md) for the simple factory examples
+- [MVC_Design_Pattern/README.md](MVC_Design_Pattern/README.md) for the MVC employee application
 
 ## Learning Objectives
 
@@ -37,6 +39,7 @@ After studying the examples, a learner should be able to:
 - Evaluate a checkout design against SOLID and replace tightly coupled responsibilities with focused collaborators.
 - Explain the scope and limitations of a process-local singleton.
 - Use a simple factory and constructor injection to select an implementation.
+- Trace a request through a controller, model, and view.
 
 ## Topics Covered
 
@@ -476,6 +479,16 @@ A design pattern is a reusable approach to a recurring design problem. The [Sing
 
 The [Factory example](Factory_Design_Pattern/README.md) demonstrates centralized creation of interchangeable repositories. It is a Simple Factory, rather than the GoF Factory Method pattern, and returns sample data rather than connecting to databases.
 
+The [MVC example](MVC_Design_Pattern/README.md) separates an employee model, a Jinja2 HTML view, and a FastAPI controller. FastAPI does not require MVC; it is an organizational choice.
+
+| Pattern | Category | Main purpose | Example |
+|---|---|---|---|
+| Singleton | Creational | Control instance count within a process | Shared simulated database manager |
+| Simple Factory | Creational | Centralize selection and creation of implementations | Employee repository selection |
+| MVC | Architectural | Separate data, presentation, and request handling | Employee table and JSON endpoints |
+
+These are separate learning applications, not a combined implementation. In a larger application, MVC can coexist with a service layer, a repository abstraction, a factory that selects the repository, and a process-local shared resource manager; constructor injection connects collaborators.
+
 ## Project Structure
 
 ```text
@@ -528,12 +541,20 @@ phase4/
 │   ├── main.py
 │   ├── requirements.txt
 │   └── tests/test_singleton.py
-└── Factory_Design_Pattern/
+├── Factory_Design_Pattern/
+│   ├── README.md
+│   ├── factory_demo.py
+│   ├── main.py
+│   ├── requirements.txt
+│   └── tests/test_factory.py
+└── MVC_Design_Pattern/
     ├── README.md
-    ├── factory_demo.py
     ├── main.py
     ├── requirements.txt
-    └── tests/test_factory.py
+    ├── models/employee_model.py
+    ├── controllers/employee_controller.py
+    ├── views/employees.html
+    └── tests/test_mvc.py
 ```
 
 ## Quick Setup
@@ -638,7 +659,7 @@ The Notification Service is simulated: it prints the employee name, email, and m
 
 The SOA Employee Service has a resilience boundary: department lookup failure returns `502 Bad Gateway`, while notification failure does not undo employee registration and is returned with `status: "FAILED"`.
 
-The examples do not include Docker, a reverse proxy, service discovery, retries, circuit breakers, distributed tracing, migrations, centralized logging, or configuration. The microservices and SOLID workshop examples include focused tests; the other examples do not include automated tests.
+The examples do not include Docker, a reverse proxy, service discovery, retries, circuit breakers, distributed tracing, migrations, centralized logging, or configuration. The microservices, SOLID workshop, and design pattern examples include focused tests; the other examples do not include automated tests.
 
 The database example checks that salaries are greater than zero and emails are unique. It does not impose a maximum salary, verify department names, enforce authentication, or implement pagination.
 
