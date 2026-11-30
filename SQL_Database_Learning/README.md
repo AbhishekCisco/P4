@@ -580,3 +580,225 @@ ORDER BY e.emp_name, p.project_id;
 | Ravi | Finance | Banking Platform | 110 |
 
 Each result represents an assignment. The inner joins exclude employees without departments or assignments and projects without assignments. A different choice of outer joins is needed if those unmatched rows should also appear.
+
+### 5.8 GROUP BY and aggregate functions
+
+`GROUP BY` combines rows into groups. Aggregate functions calculate a value for each group: `COUNT` counts rows or non-`NULL` values, `SUM` adds values, and `AVG` calculates their mean. `MIN` and `MAX` find the smallest and largest values. Except for `COUNT(*)`, these functions ignore `NULL` inputs.
+
+Count employees and calculate total and average salary in every department:
+
+```sql
+SELECT d.dept_name, COUNT(e.emp_id) AS employee_count,
+       SUM(e.salary) AS total_salary, ROUND(AVG(e.salary), 2) AS average_salary
+FROM departments d
+LEFT JOIN employees e ON d.dept_id = e.dept_id
+GROUP BY d.dept_id, d.dept_name
+ORDER BY d.dept_id;
+```
+
+| Department | Employee count | Total salary | Average salary |
+|---|---:|---:|---:|
+| IT | 3 | 280000 | 93333.33 |
+| HR | 2 | 150000 | 75000.00 |
+| Finance | 2 | 180000 | 90000.00 |
+| Sales | 1 | 65000 | 65000.00 |
+| Research | 0 | NULL | NULL |
+
+The left join retains Research even though it has no employees. `COUNT(e.emp_id)` counts only matched employees; `COUNT(*)` would count the unmatched placeholder row as one. `SUM` and `AVG` return `NULL` when there are no non-`NULL` inputs. Use `COALESCE(SUM(e.salary), 0)` when a zero total is more useful. Sneha is not included because she has no department.
+
+### 5.9 HAVING
+
+Find departments whose average salary is greater than 80,000:
+
+```sql
+SELECT d.dept_name, AVG(e.salary) AS average_salary
+FROM employees e
+JOIN departments d ON e.dept_id = d.dept_id
+GROUP BY d.dept_id, d.dept_name
+HAVING AVG(e.salary) > 80000
+ORDER BY d.dept_id;
+```
+
+| Department | Average salary |
+|---|---:|
+| IT | 93333.33 (rounded for display) |
+| Finance | 90000 |
+
+| `WHERE` | `HAVING` |
+|---|---|
+| Filters individual rows before grouping | Filters groups after grouping |
+| Cannot directly filter an aggregate calculated at the same query level | Can filter aggregate results |
+
+For example, `WHERE e.salary > 80000` would remove lower-paid employees *before* calculating each average, answering a different question. The inner join also excludes departments without employees.
+
+### 5.10 Subqueries
+
+A subquery is a query inside another statement. Find employees earning more than the company-wide average:
+
+```sql
+SELECT emp_name, salary
+FROM employees
+WHERE salary > (SELECT AVG(salary) FROM employees)
+ORDER BY emp_id;
+```
+
+The inner query returns one average across all nine employees, including Sneha: approximately 81,111.11. The outer query compares each employee's salary to that value. Rahul, Priya, Ravi, and Karan qualify.
+
+### 5.11 Correlated subqueries
+
+Find employees earning more than their own department's average:
+
+```sql
+SELECT e.emp_name, e.salary, e.dept_id
+FROM employees e
+WHERE e.salary > (
+    SELECT AVG(e2.salary) FROM employees e2 WHERE e2.dept_id = e.dept_id
+)
+ORDER BY e.emp_id;
+```
+
+The inner query references the outer employee's `dept_id`, so its result depends on the outer row. Rahul, Priya, and Ravi qualify. Sneha has no department: `NULL = NULL` is unknown, so the subquery finds no matching department rows and its average is `NULL`.
+
+### 5.12 Common table expressions (CTEs)
+
+A CTE names a temporary result for use within a single SQL statement. This version computes department averages first, then joins them to employees:
+
+```sql
+WITH department_salary AS (
+    SELECT dept_id, AVG(salary) AS avg_salary
+    FROM employees
+    GROUP BY dept_id
+)
+SELECT e.emp_name, e.salary, ds.avg_salary
+FROM employees e
+JOIN department_salary ds ON e.dept_id = ds.dept_id
+WHERE e.salary > ds.avg_salary
+ORDER BY e.emp_id;
+```
+
+This returns the same three employees as the correlated query. The CTE can make a multi-step query easier to read; it is not inherently faster. The `NULL` department group does not match Sneha in the join.
+
+### 5.13 Window functions
+
+Unlike `GROUP BY`, window functions keep individual rows while calculating over related rows. Rank salaries within each department:
+
+```sql
+SELECT emp_name, dept_id, salary,
+       RANK() OVER (PARTITION BY dept_id ORDER BY salary DESC) AS salary_rank
+FROM employees
+ORDER BY dept_id, salary_rank, emp_id;
+```
+
+`PARTITION BY` starts a new ranking for each department; the window's `ORDER BY` ranks higher salaries first. The final `ORDER BY` controls display order. Employees without a department form their own `NULL` partition.
+
+| IT employee | Department ID | Salary | Rank |
+|---|---:|---:|---:|
+| Rahul | 10 | 120000 | 1 |
+| Karan | 10 | 85000 | 2 |
+| Amit | 10 | 75000 | 3 |
+
+Ranking functions differ when salaries tie:
+
+| Salary | `ROW_NUMBER()` | `RANK()` | `DENSE_RANK()` |
+|---:|---:|---:|---:|
+| 120000 | 1 | 1 | 1 |
+| 90000 | 2 | 2 | 2 |
+| 90000 | 3 | 2 | 2 |
+| 75000 | 4 | 4 | 3 |
+
+`ROW_NUMBER` assigns a unique number to each row; add a unique tie-breaker to its window ordering for deterministic numbering. `RANK` leaves gaps after ties; `DENSE_RANK` does not. This tie example is illustrative, not the current lab data.
+
+Find the top two distinct salary levels in each department, including everyone tied at those levels:
+
+```sql
+WITH ranked_employees AS (
+    SELECT emp_id, emp_name, dept_id, salary,
+           DENSE_RANK() OVER (PARTITION BY dept_id ORDER BY salary DESC) AS salary_rank
+    FROM employees
+    WHERE dept_id IS NOT NULL
+)
+SELECT emp_name, dept_id, salary, salary_rank
+FROM ranked_employees
+WHERE salary_rank <= 2
+ORDER BY dept_id, salary_rank, emp_id;
+```
+
+The CTE is needed because the window result cannot be filtered in the same query level's `WHERE`. This returns seven employees: Rahul, Karan, Priya, Neha, Ravi, Anjali, and Vijay. It excludes Sneha, and a department can return more than two employees if salaries tie.
+
+### 5.14 Project utilization report
+
+Report each project's budget, employee count, total hours, and average hours per assignment:
+
+```sql
+SELECT p.project_id, p.project_name, p.budget,
+       COUNT(ep.emp_id) AS employee_count,
+       COALESCE(SUM(ep.hours_worked), 0) AS total_hours,
+       COALESCE(ROUND(AVG(ep.hours_worked), 2), 0) AS average_hours
+FROM projects p
+LEFT JOIN employee_projects ep ON p.project_id = ep.project_id
+GROUP BY p.project_id, p.project_name, p.budget
+ORDER BY total_hours DESC, p.project_id;
+```
+
+| Project | Budget | Employees | Total hours | Average hours |
+|---|---:|---:|---:|---:|
+| NetPulse | 500000 | 3 | 430 | 143.33 |
+| HR Portal | 300000 | 2 | 240 | 120 |
+| Analytics Dashboard | 600000 | 2 | 220 | 110 |
+| Banking Platform | 800000 | 2 | 190 | 95 |
+| AI Research | 900000 | 0 | 0 | 0 |
+
+The left join keeps unassigned projects. `COALESCE` replaces `NULL` aggregates with zero. Because each employee-project pair is unique, counting assignment employee IDs also counts employees. `AVG` ignores `NULL` hours; a zero average for an empty project is a reporting choice, not a measured average.
+
+## 6. SQL Query Optimization
+
+### 6.1 What is query optimization?
+
+Optimization improves a query's performance and resource use while preserving its result. Depending on the workload, goals include less execution time, CPU and memory use, disk I/O, rows examined, network traffic, and database server workload. Measure first: the best change depends on data size, indexes, selectivity, and server conditions.
+
+### 6.2 How query execution works
+
+MySQL parses and validates SQL, then its optimizer evaluates possible access paths and join orders using available indexes and statistics. The chosen execution plan is run by the storage engine and the results are returned to the client. A useful *logical* order for reasoning about a query is `FROM`/`JOIN`, `WHERE`, `GROUP BY`, `HAVING`, `SELECT`, then `ORDER BY` and `LIMIT`; the physical execution plan can differ.
+
+Use `EXPLAIN` to inspect the chosen plan. In MySQL 8.0.18 and later, `EXPLAIN ANALYZE` executes the query and reports actual timing and row counts, so use care with expensive queries. Plans can change as data and statistics change.
+
+### 6.3 Understanding indexes
+
+An index provides an access path to find matching records without necessarily scanning every table row, much like a book index. Without a suitable index, MySQL may scan the table and test each row. With one, it may locate matching index entries and then fetch the corresponding rows. Indexes consume storage and add work to inserts, updates, and deletes; low-selectivity predicates or small tables may still be faster to scan.
+
+### 6.4 Create, inspect, and remove an index
+
+After loading the normalized lab, compare plans for the same query before and after creating an index:
+
+```sql
+EXPLAIN SELECT * FROM employees WHERE salary = 85000;
+CREATE INDEX idx_employee_salary ON employees(salary);
+SHOW INDEX FROM employees;
+EXPLAIN SELECT * FROM employees WHERE salary = 85000;
+DROP INDEX idx_employee_salary ON employees;
+```
+
+In `EXPLAIN`, inspect `key` for the index chosen, `type` for the access method, and `rows` for an estimated number of rows examined. `SHOW INDEX` lists available indexes, not necessarily those used by a query. With only nine employees, the optimizer may choose a table scan even after the index is created. `SELECT *` also fetches all columns; request only needed columns to reduce returned data. The final statement removes only the index created for this exercise. `CREATE INDEX` requires the appropriate privileges and fails if that index name already exists.
+
+### 6.5 Types of indexes
+
+| Index | Description |
+|---|---|
+| Primary key index | Supports lookups by primary key and enforces uniqueness |
+| Unique index | Prevents duplicate non-`NULL` indexed values |
+| Single-column index | Indexes one column, such as `salary` |
+| Composite index | Indexes multiple columns; column order affects which queries can use it |
+| Full-text index | Supports MySQL full-text searches on suitable text columns |
+| Covering index | An index containing all columns needed by a particular query, avoiding table-row lookups |
+
+A covering index is a property of an index *for a particular query*, not a separate index declaration. For example, an index on `(dept_id, salary)` may help queries filtering on `dept_id` and reading `salary`; its usefulness depends on the query and plan.
+
+## 7. Run the Advanced Exercises
+
+First run [normalized_company.sql](normalized_company.sql) once as described in section 4. Then, from the repository root, run:
+
+```bash
+mysql -u root -p < SQL_Database_Learning/advanced_queries.sql
+```
+
+The script selects `company_db`, runs the examples in sections 5.8 through 5.14, and creates and drops the temporary salary index. It does not create the sample database or alter its rows. If you chose a different lab database name, change the script's `USE` statement. Run it only against your own lab database; an error after creating the index may leave that index in place, so inspect it before rerunning. When finished with all normalized exercises, remove the lab only if it contains no data you need: `DROP DATABASE company_db;`.
