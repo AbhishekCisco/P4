@@ -201,3 +201,382 @@ DELETE FROM employees;
 The second statement has no matching rows with the sample data at this point. The last statement deletes every remaining row but keeps the table structure. Like broad updates, deletes may be blocked by Workbench's safe update mode.
 
 When finished, inspect the empty table with `SELECT * FROM employees;` and remove the lab database with `DROP DATABASE sql_learning_lab;` only if you no longer need it.
+
+## 3. Relational Database Design and Normalization
+
+Database design organizes data into tables, establishes relationships, and uses constraints to support integrity, consistency, and efficient retrieval. Normalization uses the business rules and functional dependencies of the data to reduce duplication and update, insertion, and deletion anomalies.
+
+### 3.1 Database design fundamentals
+
+| Concept | Description | Example |
+|---|---|---|
+| Entity | A real-world object represented by data | An employee or department |
+| Attribute | A property of an entity | Employee name or salary |
+| Primary key | The chosen key that uniquely identifies each row; it cannot be `NULL` | `employees.emp_id` |
+| Foreign key | Column or columns that refer to a key in another table, or the same table | `employees.dept_id` references `departments.dept_id` |
+| Composite key | A key made of multiple columns | `(emp_id, project_id)` |
+| Candidate key | A minimal set of columns that uniquely identifies a row | `emp_id`, assuming employee IDs are unique |
+| Unique constraint | Prevents duplicate non-`NULL` values in a constrained column or combination | A unique employee email |
+| Referential integrity | Ensures non-`NULL` foreign-key values refer to existing rows | A department ID must exist before an employee can reference it |
+| Cardinality | The number of rows that can participate in a relationship | One department can have many employees |
+
+MySQL permits multiple `NULL` values in a `UNIQUE` column. A nullable foreign key can also be `NULL`, meaning the relationship is absent. A candidate key is minimal: removing any of its columns would make it unable to uniquely identify a row.
+
+### 3.2 Types of relationships
+
+| Relationship | Meaning | Example |
+|---|---|---|
+| One-to-one | Each row is related to at most one row on the other side | An employee and an optional unique employee profile |
+| One-to-many | One parent can have many children; each child refers to at most one parent | One department has many employees |
+| Many-to-many | Rows on each side can relate to multiple rows on the other side | Employees and projects, connected by `employee_projects` |
+| Self-referencing | Rows in a table relate to other rows in the same table | An employee can have another employee as manager |
+
+In this lab, a department can have zero or more employees, and an employee can have zero or one department. A manager can have many direct reports, while an employee can have zero or one manager. The junction table stores each employee-project assignment and its own attributes, such as hours worked.
+
+### 3.3 Normalization case study
+
+Start with this unnormalized employee-project data, where `projects` contains a list:
+
+| emp_id | emp_name | dept_id | dept_name | projects |
+|---|---|---|---|---|
+| 101 | Rahul | 10 | IT | NetPulse, Banking |
+| 102 | Amit | 10 | IT | NetPulse |
+| 103 | Priya | 20 | HR | HR Portal |
+
+Lists are difficult to join, search, or update reliably. Repeated department and project details can also become inconsistent. The following transformation assumes each employee has one department and each project ID identifies one project.
+
+**First Normal Form (1NF)**
+
+Keep one atomic value per column and remove repeating groups. Give each employee-project assignment its own row:
+
+| emp_id | emp_name | dept_id | dept_name | project_id | project_name |
+|---|---|---|---|---|---|
+| 101 | Rahul | 10 | IT | P01 | NetPulse |
+| 101 | Rahul | 10 | IT | P02 | Banking |
+| 102 | Amit | 10 | IT | P01 | NetPulse |
+| 103 | Priya | 20 | HR | P03 | HR Portal |
+
+Assuming an employee appears at most once per project, the composite primary key is `PRIMARY KEY (emp_id, project_id)`. Each row represents an assignment, not a unique employee.
+
+**Second Normal Form (2NF)**
+
+A table must already be in 1NF, and each non-key attribute must depend on the whole candidate key, not only part of it. In this example the partial dependencies are:
+
+```text
+emp_id     -> emp_name, dept_id, dept_name
+project_id -> project_name
+```
+
+Split the assignments into these tables:
+
+| Table | Columns |
+|---|---|
+| `employees` | `emp_id`, `emp_name`, `dept_id`, `dept_name` |
+| `projects` | `project_id`, `project_name` |
+| `employee_projects` | `emp_id`, `project_id` |
+
+**Third Normal Form (3NF)**
+
+For this case, remove the transitive dependency between non-key attributes in the employee table:
+
+```text
+emp_id -> dept_id -> dept_name
+```
+
+The department name depends on the department ID, rather than describing the employee independently. Move department details to `departments` and keep `dept_id` as a foreign key in `employees`. More generally, 3NF requires that for every nontrivial functional dependency, its determinant is a superkey or its dependent is a prime attribute, part of some candidate key. The simple non-key dependency above violates that rule.
+
+The final schema also adds salary, manager, dates, locations, budgets, and assignment hours for practical exercises. The case study's `P01`-style identifiers are illustrative; the MySQL lab below uses integer project IDs.
+
+### 3.4 Normalized ER diagram
+
+```mermaid
+erDiagram
+    DEPARTMENTS o|--o{ EMPLOYEES : contains
+    EMPLOYEES o|--o{ EMPLOYEES : manages
+    EMPLOYEES ||--o{ EMPLOYEE_PROJECTS : assigned
+    PROJECTS ||--o{ EMPLOYEE_PROJECTS : includes
+    DEPARTMENTS {
+        int dept_id PK
+        varchar dept_name
+        varchar location
+    }
+    EMPLOYEES {
+        int emp_id PK
+        varchar emp_name
+        decimal salary
+        int dept_id FK
+        int manager_id FK
+        date joining_date
+    }
+    PROJECTS {
+        int project_id PK
+        varchar project_name
+        decimal budget
+    }
+    EMPLOYEE_PROJECTS {
+        int emp_id PK, FK
+        int project_id PK, FK
+        date assigned_date
+        int hours_worked
+    }
+```
+
+An assignment must reference an existing employee and project. The composite primary key prevents duplicate pairs, while allowing each employee or project to have multiple assignments. Department and manager references are optional in this schema.
+
+## 4. Practical MySQL Database Setup
+
+This is a **separate database** from the earlier `sql_learning_lab`: both contain an `employees` table, but their columns are different. Use `company_db` for the normalized schema and join exercises below. Do not select or modify an existing database with data you need.
+
+The complete, commented [normalized_company.sql](normalized_company.sql) creates the database and runs all examples. From the repository root:
+
+```bash
+mysql -u root -p < SQL_Database_Learning/normalized_company.sql
+```
+
+Use an account with permission to create the database and its tables. The script does not drop the database, and `CREATE DATABASE company_db` fails if it already exists. To use a different name, change the `CREATE DATABASE` and `USE` statements consistently. A failed run can leave a partially created database; inspect it before deciding whether to remove it. In Workbench, run the script as a whole in a fresh query tab, not just a highlighted subset after a failed creation.
+
+### 4.1 Create the database
+
+```sql
+CREATE DATABASE company_db;
+USE company_db;
+```
+
+### 4.2 Create the tables
+
+Create departments first, followed by employees, projects, and the junction table. Foreign keys require their referenced tables to exist first.
+
+```sql
+CREATE TABLE departments (
+    dept_id INT PRIMARY KEY,
+    dept_name VARCHAR(100) NOT NULL,
+    location VARCHAR(100)
+);
+
+CREATE TABLE employees (
+    emp_id INT PRIMARY KEY,
+    emp_name VARCHAR(100) NOT NULL,
+    salary DECIMAL(10,2) NOT NULL,
+    dept_id INT,
+    manager_id INT,
+    joining_date DATE,
+    FOREIGN KEY (dept_id) REFERENCES departments(dept_id),
+    FOREIGN KEY (manager_id) REFERENCES employees(emp_id)
+);
+
+CREATE TABLE projects (
+    project_id INT PRIMARY KEY,
+    project_name VARCHAR(100) NOT NULL,
+    budget DECIMAL(12,2)
+);
+
+CREATE TABLE employee_projects (
+    emp_id INT,
+    project_id INT,
+    assigned_date DATE,
+    hours_worked INT DEFAULT 0,
+    PRIMARY KEY (emp_id, project_id),
+    FOREIGN KEY (emp_id) REFERENCES employees(emp_id),
+    FOREIGN KEY (project_id) REFERENCES projects(project_id)
+);
+```
+
+`salary` is required; `dept_id`, `manager_id`, and `joining_date` are optional. `hours_worked` defaults to zero when omitted. The composite primary key makes both assignment IDs non-null. The self-referencing manager foreign key requires an existing manager row when a non-null manager ID is inserted.
+
+### 4.3 Insert sample data
+
+Insert departments and the manager rows first, then employees who reference those managers. Next insert projects and their assignments:
+
+```sql
+INSERT INTO departments (dept_id, dept_name, location) VALUES
+    (10, 'IT', 'Bangalore'),
+    (20, 'HR', 'Mumbai'),
+    (30, 'Finance', 'Delhi'),
+    (40, 'Sales', 'Pune'),
+    (50, 'Research', 'Hyderabad');
+
+INSERT INTO employees (emp_id, emp_name, salary, dept_id, manager_id, joining_date) VALUES
+    (101, 'Rahul', 120000, 10, NULL, '2020-01-10'),
+    (103, 'Priya', 90000, 20, NULL, '2021-03-15'),
+    (105, 'Ravi', 110000, 30, NULL, '2019-06-20');
+
+INSERT INTO employees (emp_id, emp_name, salary, dept_id, manager_id, joining_date) VALUES
+    (102, 'Amit', 75000, 10, 101, '2023-02-01'),
+    (104, 'Neha', 60000, 20, 103, '2024-01-10'),
+    (106, 'Karan', 85000, 10, 101, '2022-08-15'),
+    (107, 'Anjali', 70000, 30, 105, '2023-09-01'),
+    (108, 'Vijay', 65000, 40, NULL, '2024-05-01'),
+    (109, 'Sneha', 55000, NULL, NULL, '2025-01-01');
+
+INSERT INTO projects (project_id, project_name, budget) VALUES
+    (1001, 'NetPulse', 500000),
+    (1002, 'Banking Platform', 800000),
+    (1003, 'HR Portal', 300000),
+    (1004, 'Analytics Dashboard', 600000),
+    (1005, 'AI Research', 900000);
+
+INSERT INTO employee_projects (emp_id, project_id, assigned_date, hours_worked) VALUES
+    (101, 1001, '2025-01-01', 120),
+    (102, 1001, '2025-01-01', 160),
+    (102, 1002, '2025-02-01', 80),
+    (103, 1003, '2025-01-10', 100),
+    (104, 1003, '2025-01-10', 140),
+    (105, 1002, '2025-02-01', 110),
+    (106, 1001, '2025-01-15', 150),
+    (106, 1004, '2025-03-01', 90),
+    (107, 1004, '2025-03-01', 130);
+```
+
+Verify the schema and data:
+
+```sql
+SHOW TABLES;
+SELECT * FROM employees ORDER BY emp_id;
+SELECT * FROM departments ORDER BY dept_id;
+SELECT * FROM projects ORDER BY project_id;
+SELECT * FROM employee_projects ORDER BY emp_id, project_id;
+```
+
+There should be 9 employees, 5 departments, 5 projects, and 9 assignments. Research has no employees, AI Research has no assignments, and Vijay and Sneha have no project assignments.
+
+## 5. Writing Complex SQL Queries
+
+Run these queries in `company_db` after loading the sample data. Join conditions match related rows using their keys; table aliases such as `e` and `d` keep the queries concise.
+
+### 5.1 Types of joins
+
+| Join | Result |
+|---|---|
+| `INNER JOIN` | Only matching rows from both sides |
+| `LEFT JOIN` | Every left row and any matching right rows; otherwise right columns are `NULL` |
+| `RIGHT JOIN` | Every right row and any matching left rows; otherwise left columns are `NULL` |
+| Full outer join | All matching and unmatched rows from both sides |
+| Self join | A table joined to itself using different aliases |
+
+MySQL does not directly support `FULL OUTER JOIN`; combine a left join with unmatched rows from a right join using `UNION ALL`.
+
+### 5.2 INNER JOIN: employees and departments
+
+```sql
+SELECT e.emp_id, e.emp_name, e.salary, d.dept_name, d.location
+FROM employees e
+INNER JOIN departments d ON e.dept_id = d.dept_id
+ORDER BY e.emp_id;
+```
+
+Expected results:
+
+| emp_id | emp_name | salary | dept_name | location |
+|---|---|---|---|---|
+| 101 | Rahul | 120000.00 | IT | Bangalore |
+| 102 | Amit | 75000.00 | IT | Bangalore |
+| 103 | Priya | 90000.00 | HR | Mumbai |
+| 104 | Neha | 60000.00 | HR | Mumbai |
+| 105 | Ravi | 110000.00 | Finance | Delhi |
+| 106 | Karan | 85000.00 | IT | Bangalore |
+| 107 | Anjali | 70000.00 | Finance | Delhi |
+| 108 | Vijay | 65000.00 | Sales | Pune |
+
+Sneha is excluded because her department ID is `NULL`; Research is excluded because it has no matching employees.
+
+### 5.3 LEFT JOIN: all employees
+
+```sql
+SELECT e.emp_id, e.emp_name, d.dept_name
+FROM employees e
+LEFT JOIN departments d ON e.dept_id = d.dept_id
+ORDER BY e.emp_id;
+```
+
+All nine employees appear. Sneha's `dept_name` is `NULL` because she has no matching department.
+
+Find employees with no project assignments using an anti-join:
+
+```sql
+SELECT e.emp_id, e.emp_name
+FROM employees e
+LEFT JOIN employee_projects ep ON e.emp_id = ep.emp_id
+WHERE ep.emp_id IS NULL
+ORDER BY e.emp_id;
+```
+
+| emp_id | emp_name |
+|---|---|
+| 108 | Vijay |
+| 109 | Sneha |
+
+`ep.emp_id` is non-null for real assignment rows, so a `NULL` here indicates that no assignment matched.
+
+### 5.4 RIGHT JOIN: all departments
+
+```sql
+SELECT e.emp_name, d.dept_name
+FROM employees e
+RIGHT JOIN departments d ON e.dept_id = d.dept_id
+ORDER BY d.dept_id, e.emp_id;
+```
+
+Every department appears, including Research with a `NULL` employee name. Departments with multiple employees produce multiple rows. Sneha is not included because she does not match a department.
+
+### 5.5 FULL OUTER JOIN in MySQL
+
+```sql
+SELECT e.emp_name, d.dept_name
+FROM employees e
+LEFT JOIN departments d ON e.dept_id = d.dept_id
+UNION ALL
+SELECT e.emp_name, d.dept_name
+FROM employees e
+RIGHT JOIN departments d ON e.dept_id = d.dept_id
+WHERE e.emp_id IS NULL;
+```
+
+The left join returns all employees and their matches. The second branch adds only departments with no matching employee, so matched rows are not duplicated by the union. For the sample data there are 10 rows: eight matched employees, Sneha with a `NULL` department, and Research with a `NULL` employee. `UNION ALL` preserves legitimate duplicate-valued rows; results have no guaranteed order without a final `ORDER BY`.
+
+### 5.6 SELF JOIN: employees and managers
+
+```sql
+SELECT e.emp_name AS employee, m.emp_name AS manager
+FROM employees e
+LEFT JOIN employees m ON e.manager_id = m.emp_id
+ORDER BY e.emp_id;
+```
+
+| employee | manager |
+|---|---|
+| Rahul | NULL |
+| Amit | Rahul |
+| Priya | NULL |
+| Neha | Priya |
+| Ravi | NULL |
+| Karan | Rahul |
+| Anjali | Ravi |
+| Vijay | NULL |
+| Sneha | NULL |
+
+The left join keeps employees without managers; `e` and `m` are two roles for the same table.
+
+### 5.7 Joining multiple tables
+
+```sql
+SELECT e.emp_name, d.dept_name, p.project_name, ep.hours_worked
+FROM employees e
+JOIN departments d ON e.dept_id = d.dept_id
+JOIN employee_projects ep ON e.emp_id = ep.emp_id
+JOIN projects p ON ep.project_id = p.project_id
+ORDER BY e.emp_name, p.project_id;
+```
+
+| emp_name | dept_name | project_name | hours_worked |
+|---|---|---|---|
+| Amit | IT | NetPulse | 160 |
+| Amit | IT | Banking Platform | 80 |
+| Anjali | Finance | Analytics Dashboard | 130 |
+| Karan | IT | NetPulse | 150 |
+| Karan | IT | Analytics Dashboard | 90 |
+| Neha | HR | HR Portal | 140 |
+| Priya | HR | HR Portal | 100 |
+| Rahul | IT | NetPulse | 120 |
+| Ravi | Finance | Banking Platform | 110 |
+
+Each result represents an assignment. The inner joins exclude employees without departments or assignments and projects without assignments. A different choice of outer joins is needed if those unmatched rows should also appear.
