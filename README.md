@@ -13,6 +13,7 @@ This repository contains beginner-friendly Python examples for learning applicat
 7. **`MVC_Design_Pattern/`** organizes a FastAPI employee example into a model, view, and controller.
 8. **`FastAPI_Trace_Logging/`** demonstrates logging and request-local trace IDs across application layers.
 9. **`MongoDB_Learning/`** introduces MongoDB documents, CRUD, queries, updates, embedded data, and aggregation.
+10. **`Django_Examples/`** introduces Django's MVT architecture, project and application structure, and function-based view URL routing.
 
 The examples reinforce concepts that may be introduced in a day's learning material: API design, request validation, database operations, dependency injection, exceptions, inter-service HTTP requests, and separation of responsibilities. They are learning projects rather than production-ready systems.
 
@@ -28,6 +29,7 @@ Read the README inside the project you want to study:
 - [MVC_Design_Pattern/README.md](MVC_Design_Pattern/README.md) for the MVC employee application
 - [FastAPI_Trace_Logging/README.md](FastAPI_Trace_Logging/README.md) for the logging and trace ID workshop
 - [MongoDB_Learning/README.md](MongoDB_Learning/README.md) for a hands-on MongoDB and `mongosh` learning lab
+- [Django_Examples/README.md](Django_Examples/README.md) for the Django project, application, MVT, and URL-routing introduction
 
 ## Learning Objectives
 
