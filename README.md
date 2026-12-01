@@ -12,6 +12,7 @@ This repository contains beginner-friendly Python examples for learning applicat
 6. **`Factory_Design_Pattern/`** selects a simulated employee repository through a simple factory.
 7. **`MVC_Design_Pattern/`** organizes a FastAPI employee example into a model, view, and controller.
 8. **`FastAPI_Trace_Logging/`** demonstrates logging and request-local trace IDs across application layers.
+9. **`MongoDB_Learning/`** introduces MongoDB documents, CRUD, queries, updates, embedded data, and aggregation.
 
 The examples reinforce concepts that may be introduced in a day's learning material: API design, request validation, database operations, dependency injection, exceptions, inter-service HTTP requests, and separation of responsibilities. They are learning projects rather than production-ready systems.
 
@@ -26,6 +27,7 @@ Read the README inside the project you want to study:
 - [Factory_Design_Pattern/README.md](Factory_Design_Pattern/README.md) for the simple factory examples
 - [MVC_Design_Pattern/README.md](MVC_Design_Pattern/README.md) for the MVC employee application
 - [FastAPI_Trace_Logging/README.md](FastAPI_Trace_Logging/README.md) for the logging and trace ID workshop
+- [MongoDB_Learning/README.md](MongoDB_Learning/README.md) for a hands-on MongoDB and `mongosh` learning lab
 
 ## Learning Objectives
 
@@ -44,6 +46,7 @@ After studying the examples, a learner should be able to:
 - Use a simple factory and constructor injection to select an implementation.
 - Trace a request through a controller, model, and view.
 - Correlate request logs across application layers using a trace ID.
+- Explain MongoDB's document model and practice CRUD, query operators, updates, and aggregation with `mongosh`.
 
 ## Topics Covered
 
