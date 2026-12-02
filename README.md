@@ -14,6 +14,7 @@ This repository contains beginner-friendly Python examples for learning applicat
 8. **`FastAPI_Trace_Logging/`** demonstrates logging and request-local trace IDs across application layers.
 9. **`MongoDB_Learning/`** introduces MongoDB documents, CRUD, queries, updates, embedded data, and aggregation.
 10. **`Django_Examples/`** introduces Django's MVT architecture, project and application structure, and function-based view URL routing.
+11. **`react-demo/`** is a Vite-powered React learning project covering components, JSX, props, state, events, effects, forms, lists, and API/routing patterns.
 
 The examples reinforce concepts that may be introduced in a day's learning material: API design, request validation, database operations, dependency injection, exceptions, inter-service HTTP requests, and separation of responsibilities. They are learning projects rather than production-ready systems.
 
@@ -30,6 +31,7 @@ Read the README inside the project you want to study:
 - [FastAPI_Trace_Logging/README.md](FastAPI_Trace_Logging/README.md) for the logging and trace ID workshop
 - [MongoDB_Learning/README.md](MongoDB_Learning/README.md) for a hands-on MongoDB and `mongosh` learning lab
 - [Django_Examples/README.md](Django_Examples/README.md) for the Django project, application, MVT, and URL-routing introduction
+- [react-demo/README.md](react-demo/README.md) for a step-by-step React and JavaScript fundamentals study guide
 
 ## Learning Objectives
 
@@ -49,6 +51,8 @@ After studying the examples, a learner should be able to:
 - Trace a request through a controller, model, and view.
 - Correlate request logs across application layers using a trace ID.
 - Explain MongoDB's document model and practice CRUD, query operators, updates, and aggregation with `mongosh`.
+- Build React interfaces from reusable components and explain how JSX, props, state, events, and effects work together.
+- Render data-driven lists and controlled forms, fetch REST API data, and understand client-side routing.
 
 ## Topics Covered
 
@@ -568,19 +572,54 @@ phase4/
 │   ├── controllers/employee_controller.py
 │   ├── views/employees.html
 │   └── tests/test_mvc.py
-└── FastAPI_Trace_Logging/
+├── FastAPI_Trace_Logging/
+│   ├── README.md
+│   ├── requirements.txt
+│   ├── logging_config.py
+│   ├── employee_repository.py
+│   ├── employee_service.py
+│   ├── main.py
+│   └── tests/test_logging.py
+└── react-demo/
     ├── README.md
-    ├── requirements.txt
-    ├── logging_config.py
-    ├── employee_repository.py
-    ├── employee_service.py
-    ├── main.py
-    └── tests/test_logging.py
+    ├── package.json
+    ├── index.html
+    ├── vite.config.js
+    ├── eslint.config.js
+    ├── public/
+    └── src/
+        ├── App.jsx
+        ├── App.css
+        ├── index.css
+        ├── main.jsx
+        ├── calculator.js
+        ├── components/
+        │   ├── Employee.jsx
+        │   ├── EmployeeClass.jsx
+        │   ├── EmployeeList.jsx
+        │   ├── EmployeeDetails.jsx
+        │   ├── CounterDemo.jsx
+        │   ├── ClassCounterDemo.jsx
+        │   ├── LoginDemo.jsx
+        │   ├── EmployeeForm.jsx
+        │   ├── TimerDemo.jsx
+        │   ├── FetchUsers.jsx
+        │   ├── AxiosUsers.jsx
+        │   └── Child.jsx / ParentDemo.jsx
+        ├── pages/
+        │   ├── JavaScriptBasics.jsx
+        │   ├── StateEventsPage.jsx
+        │   ├── FormsPage.jsx
+        │   ├── EffectsPage.jsx
+        │   ├── ApiPage.jsx
+        │   ├── RoutingPage.jsx
+        │   └── CommunicationPage.jsx
+        └── assets/
 ```
 
 ## Quick Setup
 
-All projects use Python. The following commands assume Linux or macOS and a terminal opened in the repository root.
+Most projects use Python. The React project uses Node.js and npm. The following commands assume Linux or macOS and a terminal opened in the repository root.
 
 ### Run the SOLID order workshop
 
@@ -650,6 +689,16 @@ uvicorn payroll_service.main:app --port 8004 --reload
 ```
 
 Open `http://127.0.0.1:8000/docs` for the gateway. These ports overlap with the SOA example, so stop conflicting services before starting this one.
+
+### Run the React learning project
+
+```bash
+cd react-demo
+npm install
+npm run dev
+```
+
+Open the local URL printed by Vite, usually `http://localhost:5173`. See the [React study guide](react-demo/README.md) for the syllabus, file explanations, examples, and practice exercises.
 
 On Windows PowerShell, activate an environment with:
 
