@@ -8,7 +8,7 @@ function CounterDemo() {
       <div className="counter-value"><span>Current value</span><strong>{count}</strong></div>
       <div className="button-row">
         {/* The functional setter calculates from the latest state value. */}
-        <button className="button button-dark" onClick={() => setCount((value) => value + 1)}>Increment +</button>
+        <button className="button button-dark" onClick={() => setCount(count + 1)}>Increment +</button>
         <button className="button button-quiet" onClick={() => setCount((value) => value - 1)}>Decrement −</button>
         <button className="button button-quiet" onClick={() => setCount(0)}>Reset</button>
       </div>
