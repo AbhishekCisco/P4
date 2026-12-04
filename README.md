@@ -15,6 +15,7 @@ This repository contains beginner-friendly Python examples for learning applicat
 9. **`MongoDB_Learning/`** introduces MongoDB documents, CRUD, queries, updates, embedded data, and aggregation.
 10. **`Django_Examples/`** introduces Django's MVT architecture, project and application structure, and function-based view URL routing.
 11. **`react-demo/`** is a Vite-powered React learning project covering components, JSX, props, state, events, effects, forms, lists, and API/routing patterns.
+12. **`TDD_BDD_Learning/`** demonstrates test-driven development with a calculator and behavior-driven development with bank withdrawal scenarios.
 
 The examples reinforce concepts that may be introduced in a day's learning material: API design, request validation, database operations, dependency injection, exceptions, inter-service HTTP requests, and separation of responsibilities. They are learning projects rather than production-ready systems.
 
@@ -32,6 +33,7 @@ Read the README inside the project you want to study:
 - [MongoDB_Learning/README.md](MongoDB_Learning/README.md) for a hands-on MongoDB and `mongosh` learning lab
 - [Django_Examples/README.md](Django_Examples/README.md) for the Django project, application, MVT, and URL-routing introduction
 - [react-demo/README.md](react-demo/README.md) for a step-by-step React and JavaScript fundamentals study guide
+- [TDD_BDD_Learning/README.md](TDD_BDD_Learning/README.md) for executable pytest and Behave examples and a testing strategy for the existing applications
 
 ## Learning Objectives
 
@@ -53,6 +55,7 @@ After studying the examples, a learner should be able to:
 - Explain MongoDB's document model and practice CRUD, query operators, updates, and aggregation with `mongosh`.
 - Build React interfaces from reusable components and explain how JSX, props, state, events, and effects work together.
 - Render data-driven lists and controlled forms, fetch REST API data, and understand client-side routing.
+- Practice the red, green, refactor cycle and express business behavior using Gherkin scenarios.
 
 ## Topics Covered
 
